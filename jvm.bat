@@ -63,7 +63,7 @@ if defined CI set "JVM_NONINTERACTIVE=1"
 if defined GITHUB_ACTIONS set "JVM_NONINTERACTIVE=1"
 
 set "JVM_VERSION=1.1.1"
-set "JVM_BUILD=20261120.186"
+set "JVM_BUILD=20261122.187"
 
 rem Allow help queries to display without initializing host directories
 if /i "%~1"=="help" (
@@ -2371,7 +2371,7 @@ set "LOADED_FROM_CACHE=0"
 if exist "!CACHE_FILE!" if "!NEEDS_RESCAN!"=="0" (
     rem Validate cache freshness: check if any standard JDK root directory was modified after the cache
     set "CACHE_IS_STALE="
-    for /f "delims=" %%S in ('"%PS_BIN%" -NoProfile -ExecutionPolicy Bypass -Command "$c = $env:CACHE_FILE; if (-not (Test-Path -LiteralPath $c)) { Write-Output 'STALE'; exit }; $ct = (Get-Item -LiteralPath $c).LastWriteTimeUtc; $locs = @($env:ProgramFiles + '\Java', ${env:ProgramFiles(x86)} + '\Java', $env:SystemDrive + '\Java', $env:USERPROFILE + '\.jdks', $env:ProgramFiles + '\Eclipse Adoptium', $env:ProgramFiles + '\Amazon Corretto', $env:ProgramFiles + '\Zulu', $env:ProgramFiles + '\BellSoft', $env:ProgramFiles + '\Semeru', $env:ProgramFiles + '\Microsoft'); foreach ($l in $locs) { if (Test-Path -LiteralPath $l) { if ((Get-Item -LiteralPath $l).LastWriteTimeUtc -gt $ct) { Write-Output 'STALE'; exit } } }; Write-Output 'FRESH'" 2^>nul') do (
+    for /f "delims=" %%S in ('%PS_BIN% -NoProfile -ExecutionPolicy Bypass -Command "$c = $env:CACHE_FILE; if (-not (Test-Path -LiteralPath $c)) { Write-Output 'STALE'; exit }; $ct = (Get-Item -LiteralPath $c).LastWriteTimeUtc; $locs = @($env:ProgramFiles + '\Java', ${env:ProgramFiles(x86)} + '\Java', $env:SystemDrive + '\Java', $env:USERPROFILE + '\.jdks', $env:ProgramFiles + '\Eclipse Adoptium', $env:ProgramFiles + '\Amazon Corretto', $env:ProgramFiles + '\Zulu', $env:ProgramFiles + '\BellSoft', $env:ProgramFiles + '\Semeru', $env:ProgramFiles + '\Microsoft'); foreach ($l in $locs) { if (Test-Path -LiteralPath $l) { if ((Get-Item -LiteralPath $l).LastWriteTimeUtc -gt $ct) { Write-Output 'STALE'; exit } } }; Write-Output 'FRESH'" 2^>nul') do (
         if "%%S"=="STALE" set "CACHE_IS_STALE=1"
     )
     if not defined CACHE_IS_STALE (
@@ -5749,8 +5749,7 @@ exit /b 0
 ::PS_SyncApplyBody::    $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System);
 ::PS_SyncApplyBody::    $ps = Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe';
 ::PS_SyncApplyBody::    try {
-::PS_SyncApplyBody::        $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $b64);
-::PS_SyncApplyBody::        try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } }
+::PS_SyncApplyBody::        $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $b64); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } }
 ::PS_SyncApplyBody::    } catch { exit 1 }
 ::PS_SyncApplyBody::};
 
@@ -7652,7 +7651,7 @@ set "JVM_TOML_PARSE=                                $targetVer = ($l.Split('=')[
     echo(            if ^($javaDir^) {
     echo(                Get-ChildItem -LiteralPath $javaDir -Directory -ErrorAction SilentlyContinue ^| ForEach-Object {
     echo(                    $installed += $_.Name
-    echo(                    if ^($_.Name -match '^(?:jdk^|jre^)-?(\d+)'^) { $installed += $matches[1] }
+    echo(                    $m = [regex]::Match^($_.Name, '\d+'^); if ^($m.Success^) { $installed += $m.Value }
     echo(                }
     echo(            }
     echo(            $linksDir = "$env:LOCALAPPDATA\JavaVersionManager\links"
@@ -7663,7 +7662,7 @@ set "JVM_TOML_PARSE=                                $targetVer = ($l.Split('=')[
     echo(            if ^(Test-Path -LiteralPath $jdksDir^) {
     echo(                Get-ChildItem -LiteralPath $jdksDir -Directory -ErrorAction SilentlyContinue ^| ForEach-Object {
     echo(                    $installed += $_.Name
-    echo(                    if ^($_.Name -match '^(?:jdk^|jre^)-?(\d+)'^) { $installed += $matches[1] }
+    echo(                    $m = [regex]::Match^($_.Name, '\d+'^); if ^($m.Success^) { $installed += $m.Value }
     echo(                }
     echo(            }
     echo(            $completions = @^($installed ^| Select-Object -Unique^) + $candidates

@@ -1170,7 +1170,7 @@ if (Get-Command Register-ArgumentCompleter -ErrorAction SilentlyContinue) {
             if ($javaDir) {
                 Get-ChildItem -LiteralPath $javaDir -Directory -ErrorAction SilentlyContinue | ForEach-Object {
                     $installed += $_.Name
-                    if ($_.Name -match '(?:jdk|jre)-?(\d+)') { $installed += $matches[1] }
+                    $m = [regex]::Match($_.Name, '\d+'); if ($m.Success) { $installed += $m.Value }
                 }
             }
             $linksDir = "$env:LOCALAPPDATA\JavaVersionManager\links"
@@ -1181,7 +1181,7 @@ if (Get-Command Register-ArgumentCompleter -ErrorAction SilentlyContinue) {
             if (Test-Path -LiteralPath $jdksDir) {
                 Get-ChildItem -LiteralPath $jdksDir -Directory -ErrorAction SilentlyContinue | ForEach-Object {
                     $installed += $_.Name
-                    if ($_.Name -match '(?:jdk|jre)-?(\d+)') { $installed += $matches[1] }
+                    $m = [regex]::Match($_.Name, '\d+'); if ($m.Success) { $installed += $m.Value }
                 }
             }
             $completions = @($installed | Select-Object -Unique) + $candidates
