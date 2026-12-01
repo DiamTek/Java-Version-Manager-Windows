@@ -73,6 +73,11 @@ function Test-HasReparsePointInLineage([string]$TargetPath) {
     return $false
 }
 
+$pwsh7 = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) "PowerShell\7\pwsh.exe"
+if ((Test-Path -LiteralPath $pwsh7) -and (-not (Test-HasReparsePointInLineage $pwsh7))) {
+    $systemPowerShell = $pwsh7
+}
+
 function Invoke-DeferredDirectoryCleanup([string]$TargetDir) {
     if ([string]::IsNullOrWhiteSpace($TargetDir) -or (Test-HasReparsePointInLineage $TargetDir)) { return }
     $b64Target = [System.Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($TargetDir))

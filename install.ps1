@@ -1313,6 +1313,10 @@ try {
     if (-not (Test-Path -LiteralPath $systemPowerShell)) {
         throw "Trusted Windows PowerShell binary not found at $systemPowerShell"
     }
+    $pwsh7 = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) "PowerShell\7\pwsh.exe"
+    if ((Test-Path -LiteralPath $pwsh7) -and (-not (Test-HasReparsePointInLineage $pwsh7))) {
+        $systemPowerShell = $pwsh7
+    }
     $uninstallScriptPath = Join-Path $repoRoot "uninstall.ps1"
     $uninstallCommand = "`"$systemPowerShell`" -NoProfile -ExecutionPolicy Bypass -File `"$uninstallScriptPath`""
     $quietUninstallCommand = "`"$systemPowerShell`" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$uninstallScriptPath`" -Quiet"
