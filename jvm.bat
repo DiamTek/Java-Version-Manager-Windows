@@ -65,7 +65,7 @@ if defined CI set "JVM_NONINTERACTIVE=1"
 if defined GITHUB_ACTIONS set "JVM_NONINTERACTIVE=1"
 
 set "JVM_VERSION=1.1.1"
-set "JVM_BUILD=20261201.190"
+set "JVM_BUILD=20261201.191"
 
 rem Allow help queries to display without initializing host directories
 if /i "%~1"=="help" (
@@ -2371,10 +2371,13 @@ set "ORACLE_LATEST_LTS="
 set "CACHE_FILE=%LOCALAPPDATA%\DiamTek\JVM\cache\inventory.cache"
 set "LOADED_FROM_CACHE=0"
 if exist "!CACHE_FILE!" if "!NEEDS_RESCAN!"=="0" (
-    rem Validate cache freshness: check if any standard JDK root directory was modified after the cache
+    rem Validate cache freshness once per session: check if any standard JDK root directory was modified after the cache
     set "CACHE_IS_STALE="
-    for /f "delims=" %%S in ('%PS_BIN% -NoProfile -ExecutionPolicy Bypass -Command "$c = $env:CACHE_FILE; if (-not (Test-Path -LiteralPath $c)) { Write-Output 'STALE'; exit }; $ct = (Get-Item -LiteralPath $c).LastWriteTimeUtc; $locs = @($env:ProgramFiles + '\Java', ${env:ProgramFiles(x86)} + '\Java', $env:SystemDrive + '\Java', $env:USERPROFILE + '\.jdks', $env:ProgramFiles + '\Eclipse Adoptium', $env:ProgramFiles + '\Amazon Corretto', $env:ProgramFiles + '\Zulu', $env:ProgramFiles + '\BellSoft', $env:ProgramFiles + '\Semeru', $env:ProgramFiles + '\Microsoft'); foreach ($l in $locs) { if (Test-Path -LiteralPath $l) { if ((Get-Item -LiteralPath $l).LastWriteTimeUtc -gt $ct) { Write-Output 'STALE'; exit } } }; Write-Output 'FRESH'" 2^>nul') do (
-        if "%%S"=="STALE" set "CACHE_IS_STALE=1"
+    if defined CLI_COMMAND if not defined JVM_INVENTORY_CHECKED (
+        for /f "delims=" %%S in ('%PS_BIN% -NoProfile -ExecutionPolicy Bypass -Command "$c = $env:CACHE_FILE; if (-not (Test-Path -LiteralPath $c)) { Write-Output 'STALE'; exit }; $ct = (Get-Item -LiteralPath $c).LastWriteTimeUtc; $locs = @($env:ProgramFiles + '\Java', ${env:ProgramFiles(x86)} + '\Java', $env:SystemDrive + '\Java', $env:USERPROFILE + '\.jdks', $env:ProgramFiles + '\Eclipse Adoptium', $env:ProgramFiles + '\Amazon Corretto', $env:ProgramFiles + '\Zulu', $env:ProgramFiles + '\BellSoft', $env:ProgramFiles + '\Semeru', $env:ProgramFiles + '\Microsoft'); foreach ($l in $locs) { if (Test-Path -LiteralPath $l) { if ((Get-Item -LiteralPath $l).LastWriteTimeUtc -gt $ct) { Write-Output 'STALE'; exit } } }; Write-Output 'FRESH'" 2^>nul') do (
+            if "%%S"=="STALE" set "CACHE_IS_STALE=1"
+        )
+        set "JVM_INVENTORY_CHECKED=1"
     )
     if not defined CACHE_IS_STALE (
         rem Fast-path: Load cached inventory
@@ -3999,18 +4002,18 @@ if "!ECO_SUB_MODE!"=="UNINSTALL" (
     )
     set /p "TARGET_VER=Enter exact version to uninstall: "
 ::::::::::::::::::::
-      if not defined TARGET_VER (
-          echo %cYELLOW%[  INFO  ]%cRESET% No version entered. Uninstallation cancelled.
-          pause
-          goto :EcoVersionMenu
-      )
-      if "!TARGET_VER!"=="" goto :EcoVersionMenu
-      if /i "!TARGET_VER!"=="c" goto :EcoVersionMenu
-      if /i "!TARGET_VER!"=="cancel" goto :EcoVersionMenu
-      if /i "!TARGET_VER!"=="q" goto :EcoVersionMenu
-      if /i "!TARGET_VER!"=="quit" goto :EcoVersionMenu
-      if /i "!TARGET_VER!"=="exit" goto :EcoVersionMenu
-      if /i "!TARGET_VER!"=="back" goto :EcoVersionMenu
+    if not defined TARGET_VER (
+        echo %cYELLOW%[  INFO  ]%cRESET% No version entered. Uninstallation cancelled.
+        pause
+        goto :EcoVersionMenu
+    )
+    if "!TARGET_VER!"=="" goto :EcoVersionMenu
+    if /i "!TARGET_VER!"=="c" goto :EcoVersionMenu
+    if /i "!TARGET_VER!"=="cancel" goto :EcoVersionMenu
+    if /i "!TARGET_VER!"=="q" goto :EcoVersionMenu
+    if /i "!TARGET_VER!"=="quit" goto :EcoVersionMenu
+    if /i "!TARGET_VER!"=="exit" goto :EcoVersionMenu
+    if /i "!TARGET_VER!"=="back" goto :EcoVersionMenu
     call :ValidateStrictIdentifier "!TARGET_VER!" TARGET_VER
     if errorlevel 1 (
         echo %cRED%[ ERROR  ]%cRESET% Invalid version identifier.
@@ -7137,8 +7140,16 @@ if defined USER_PATH (
 )
 
 set "HOOK_IN_PROFILE=0"
-for /f "delims=" %%P in ('%PS_BIN% -NoProfile -Command "$userProfile = [Environment]::GetFolderPath('UserProfile'); $myDocs = [Environment]::GetFolderPath('MyDocuments'); $docPaths = @($myDocs, (Join-Path $userProfile 'Documents')) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique; $p = @($PROFILE); foreach ($doc in $docPaths) { $p += (Join-Path $doc 'WindowsPowerShell\Microsoft.PowerShell_profile.ps1'); $p += (Join-Path $doc 'PowerShell\Microsoft.PowerShell_profile.ps1') }; foreach ($f in ($p | Select-Object -Unique)) { if ($f -and (Test-Path -LiteralPath $f) -and (Select-String -LiteralPath $f -Pattern '# >>> jvm >>>' -Quiet)) { Write-Output 'FOUND'; break } }" 2^>nul') do (
-    if "%%P"=="FOUND" set "HOOK_IN_PROFILE=1"
+if exist "%USERPROFILE%\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1" (
+    "%FINDSTR_BIN%" /m /c:"# >>> jvm >>>" "%USERPROFILE%\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1" >nul 2>&1 && set "HOOK_IN_PROFILE=1"
+)
+if "!HOOK_IN_PROFILE!"=="0" if exist "%USERPROFILE%\Documents\PowerShell\Microsoft.PowerShell_profile.ps1" (
+    "%FINDSTR_BIN%" /m /c:"# >>> jvm >>>" "%USERPROFILE%\Documents\PowerShell\Microsoft.PowerShell_profile.ps1" >nul 2>&1 && set "HOOK_IN_PROFILE=1"
+)
+if "!HOOK_IN_PROFILE!"=="0" (
+    for /f "delims=" %%P in ('%PS_BIN% -NoProfile -Command "$userProfile = [Environment]::GetFolderPath('UserProfile'); $myDocs = [Environment]::GetFolderPath('MyDocuments'); $docPaths = @($myDocs, (Join-Path $userProfile 'Documents')) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique; $p = @($PROFILE); foreach ($doc in $docPaths) { $p += (Join-Path $doc 'WindowsPowerShell\Microsoft.PowerShell_profile.ps1'); $p += (Join-Path $doc 'PowerShell\Microsoft.PowerShell_profile.ps1') }; foreach ($f in ($p | Select-Object -Unique)) { if ($f -and (Test-Path -LiteralPath $f) -and (Select-String -LiteralPath $f -Pattern '# >>> jvm >>>' -Quiet)) { Write-Output 'FOUND'; break } }" 2^>nul') do (
+        if "%%P"=="FOUND" set "HOOK_IN_PROFILE=1"
+    )
 )
 
 echo Please choose an option:

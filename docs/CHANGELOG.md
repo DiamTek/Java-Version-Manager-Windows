@@ -29,7 +29,8 @@ This upcoming release is currently in active development on the Nightly channel.
 
 ### Changed
 - **PowerShell 7 (`pwsh.exe`) Preference for Installer, Uninstaller & UAC Handoffs**: Updated `install.ps1`, `uninstall.ps1`, and `jvm.bat` (`PWSH_BIN` in `self-update`/`self-uninstall` and all 8 elevated `Start-Process -Verb RunAs` UAC handoff sites) to prefer `%ProgramFiles%\PowerShell\7\pwsh.exe` or `%ProgramFiles%\PowerShell\7-preview\pwsh.exe` when installed (with reparse-point validation), falling back to Windows PowerShell 5.1 (`System32\WindowsPowerShell\v1.0\powershell.exe`).
-- **Inventory Cache Freshness Validation**: Added automatic directory timestamp freshness verification against known JDK roots to invalidate stale inventory caches when runtimes are added or updated externally.
+- **Inventory Cache Freshness Validation**: Added automatic directory timestamp freshness verification against known JDK roots to invalidate stale inventory caches when runtimes are added or updated externally, gated behind `CLI_COMMAND` and `JVM_INVENTORY_CHECKED` for instant interactive menu startup.
+- **Fast Settings Menu Profile Hook Check**: Replaced unconditional PowerShell subprocess launches in `:SettingsMenu` with a native `%FINDSTR_BIN%` check on standard PowerShell profile paths, falling back to PowerShell only for custom/redirected profile locations.
 
 ### Fixed
 - **Adoptium GitHub Releases Fallback & Oracle 21 Archive URL**: Added automatic fallback to `api.github.com/repos/adoptium/temurin<version>-binaries/releases/latest` in `:Resolve_Adoptium` when `api.adoptium.net` times out or is unreachable, and updated Oracle JDK 21 resolution in `:Resolve_Oracle` to use the `/java/21/archive/jdk-21.0.10_windows-x64_bin.zip` endpoint after Oracle retired `/java/21/latest/`.
