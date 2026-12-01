@@ -27,7 +27,7 @@ if not exist "%SystemRoot%\System32\cmd.exe" for %%W in ("%SYS32%\..") do set "S
 set "CMD_BIN=%SYS32%\cmd.exe"
 set "PS_BIN=%SYS32%\WindowsPowerShell\v1.0\powershell.exe"
 set "PWSH_BIN=%PS_BIN%"
-if exist "%ProgramFiles%\PowerShell\7\pwsh.exe" set "PWSH_BIN=%ProgramFiles%\PowerShell\7\pwsh.exe"
+if exist "%ProgramFiles%\PowerShell\7\pwsh.exe" (set "PWSH_BIN=%ProgramFiles%\PowerShell\7\pwsh.exe") else if exist "%ProgramFiles%\PowerShell\7-preview\pwsh.exe" (set "PWSH_BIN=%ProgramFiles%\PowerShell\7-preview\pwsh.exe")
 set "PSModulePath=%ProgramFiles%\WindowsPowerShell\Modules;%SYS32%\WindowsPowerShell\v1.0\Modules"
 set "FIND_BIN=%SYS32%\find.exe"
 set "FINDSTR_BIN=%SYS32%\findstr.exe"
@@ -65,7 +65,7 @@ if defined CI set "JVM_NONINTERACTIVE=1"
 if defined GITHUB_ACTIONS set "JVM_NONINTERACTIVE=1"
 
 set "JVM_VERSION=1.1.1"
-set "JVM_BUILD=20261201.189"
+set "JVM_BUILD=20261201.190"
 
 rem Allow help queries to display without initializing host directories
 if /i "%~1"=="help" (
@@ -3071,52 +3071,52 @@ if defined CLI_COMMAND (
                 set "uninst_choice="
                 if not defined CI if not defined GITHUB_ACTIONS set /p uninst_choice="Enter your choice (1-!UNINST_CANCEL!): "
 ::::::::::::::::::::
-                  if not defined uninst_choice (
-                      echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
-                      goto :CLI_DONE
-                  )
-                  set "uninst_choice=!uninst_choice:"=!"
-                  set "uninst_choice=!uninst_choice: =!"
-                  if /i "!uninst_choice!"=="cancel" (
-                      echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
-                      goto :CLI_DONE
-                  )
-                  if /i "!uninst_choice!"=="c" (
-                      echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
-                      goto :CLI_DONE
-                  )
-                  if /i "!uninst_choice!"=="q" (
-                      echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
-                      goto :CLI_DONE
-                  )
-                  if "!uninst_choice!"=="" (
-                      echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
-                      goto :CLI_DONE
-                  )
-                  set "NUM_TEST="
-                  if not "!uninst_choice!"=="!uninst_choice:;=!" set "NUM_TEST=;"
-                  for /f "eol= delims=0123456789" %%A in ("!uninst_choice!") do set "NUM_TEST=%%A"
-                  if defined NUM_TEST (
-                      echo %cRED%[ ERROR  ]%cRESET% Invalid selection.
-                      set "JVM_EXIT_CODE=1"
-                      goto :CLI_DONE
-                  )
-                  if !uninst_choice! LSS 1 (
-                      echo %cRED%[ ERROR  ]%cRESET% Invalid selection.
-                      set "JVM_EXIT_CODE=1"
-                      goto :CLI_DONE
-                  )
-                  if !uninst_choice! EQU !UNINST_CANCEL! (
-                      echo.
-                      echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
-                      goto :CLI_DONE
-                  )
-                  if !uninst_choice! GTR !UNINST_CANCEL! (
-                      echo %cRED%[ ERROR  ]%cRESET% Invalid selection.
-                      set "JVM_EXIT_CODE=1"
-                      goto :CLI_DONE
-                  )
-                  for %%C in (!uninst_choice!) do set "TARGET_IDX=!RES_IDX_%%C!"
+                if not defined uninst_choice (
+                    echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
+                    goto :CLI_DONE
+                )
+                set "uninst_choice=!uninst_choice:"=!"
+                set "uninst_choice=!uninst_choice: =!"
+                if /i "!uninst_choice!"=="cancel" (
+                    echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
+                    goto :CLI_DONE
+                )
+                if /i "!uninst_choice!"=="c" (
+                    echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
+                    goto :CLI_DONE
+                )
+                if /i "!uninst_choice!"=="q" (
+                    echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
+                    goto :CLI_DONE
+                )
+                if "!uninst_choice!"=="" (
+                    echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
+                    goto :CLI_DONE
+                )
+                set "NUM_TEST="
+                if not "!uninst_choice!"=="!uninst_choice:;=!" set "NUM_TEST=;"
+                for /f "eol= delims=0123456789" %%A in ("!uninst_choice!") do set "NUM_TEST=%%A"
+                if defined NUM_TEST (
+                    echo %cRED%[ ERROR  ]%cRESET% Invalid selection.
+                    set "JVM_EXIT_CODE=1"
+                    goto :CLI_DONE
+                )
+                if !uninst_choice! LSS 1 (
+                    echo %cRED%[ ERROR  ]%cRESET% Invalid selection.
+                    set "JVM_EXIT_CODE=1"
+                    goto :CLI_DONE
+                )
+                if !uninst_choice! EQU !UNINST_CANCEL! (
+                    echo.
+                    echo %cBLUE%[  INFO  ]%cRESET% Uninstallation cancelled.
+                    goto :CLI_DONE
+                )
+                if !uninst_choice! GTR !UNINST_CANCEL! (
+                    echo %cRED%[ ERROR  ]%cRESET% Invalid selection.
+                    set "JVM_EXIT_CODE=1"
+                    goto :CLI_DONE
+                )
+                for %%C in (!uninst_choice!) do set "TARGET_IDX=!RES_IDX_%%C!"
             )
         ) else if !MATCH_COUNT! GTR 1 (
             echo %cYELLOW%[ WARNING]%cRESET% Multiple JDKs found for '!CLI_TARGET!'.
@@ -3206,7 +3206,7 @@ if defined CLI_COMMAND (
             echo %cBLUE%[ ACTION ]%cRESET% Deleting directory !DEL_PATH!...
             echo %cBLUE%[ ACTION ]%cRESET% Scrubbing environment variables...
             echo %cBLUE%[  INFO  ]%cRESET% Requesting administrative privileges to apply changes...
-            "%PS_BIN%" -NoProfile -Command "$del = $env:DEL_PATH; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($del)); $script = '$del = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64 + ''')); Get-Process java,javaw -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($del, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -ErrorAction SilentlyContinue; if (Test-Path -LiteralPath $del) { $it = Get-Item -LiteralPath $del -Force -ErrorAction SilentlyContinue; if ($it -and (($it.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) { [System.IO.Directory]::Delete($it.FullName, $false) } else { Get-ChildItem -LiteralPath $del -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 } | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object { if ($_.PSIsContainer) { [System.IO.Directory]::Delete($_.FullName, $false) } else { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue } }; Remove-Item -LiteralPath $del -Recurse -Force -ErrorAction SilentlyContinue } }; $delBin = Join-Path $del ''bin''; $p = [Environment]::GetEnvironmentVariable(''Path'', ''Machine''); if ($p) { $clean = ($p -split '';'' | Where-Object { $_ -and $_.TrimEnd(''\'') -ne $delBin.TrimEnd(''\'') }) -join '';''; Set-ItemProperty -Path ''HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'' -Name ''Path'' -Value $clean -Type ExpandString }'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pwsh7 = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) 'PowerShell\7\pwsh.exe'; $ps = if (Test-Path -LiteralPath $pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
+            "%PS_BIN%" -NoProfile -Command "$del = $env:DEL_PATH; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($del)); $script = '$del = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64 + ''')); Get-Process java,javaw -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($del, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -ErrorAction SilentlyContinue; if (Test-Path -LiteralPath $del) { $it = Get-Item -LiteralPath $del -Force -ErrorAction SilentlyContinue; if ($it -and (($it.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) { [System.IO.Directory]::Delete($it.FullName, $false) } else { Get-ChildItem -LiteralPath $del -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 } | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object { if ($_.PSIsContainer) { [System.IO.Directory]::Delete($_.FullName, $false) } else { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue } }; Remove-Item -LiteralPath $del -Recurse -Force -ErrorAction SilentlyContinue } }; $delBin = Join-Path $del ''bin''; $p = [Environment]::GetEnvironmentVariable(''Path'', ''Machine''); if ($p) { $clean = ($p -split '';'' | Where-Object { $_ -and $_.TrimEnd(''\'') -ne $delBin.TrimEnd(''\'') }) -join '';''; Set-ItemProperty -Path ''HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'' -Name ''Path'' -Value $clean -Type ExpandString }'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pf = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles); $pwsh7 = @((Join-Path $pf 'PowerShell\7\pwsh.exe'), (Join-Path $pf 'PowerShell\7-preview\pwsh.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; $ps = if ($pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
             if errorlevel 1 (
                 echo %cRED%[ ERROR  ]%cRESET% Administrator elevation was declined or uninstallation failed.
                 call :ReleaseStateLock
@@ -4099,8 +4099,8 @@ if defined CI set "user_choice=!cancel_opt!"
 if defined GITHUB_ACTIONS set "user_choice=!cancel_opt!"
 if not defined user_choice set /p user_choice="Select an option (1-!total_opts!): "
 ::::::::::::::::::::
-      if not defined user_choice goto :EcosystemSelectTool
-      if "!user_choice!"=="" goto :EcosystemSelectTool
+if not defined user_choice goto :EcosystemSelectTool
+if "!user_choice!"=="" goto :EcosystemSelectTool
 set "user_choice=!user_choice:"=!"
 set "user_choice=!user_choice: =!"
 if "!user_choice!"=="" goto :ECO_CHOICE_MANUAL
@@ -5750,7 +5750,7 @@ exit /b 0
 ::PS_SyncApplyBody::if ($isAdmin) { Invoke-Expression $script } else {
 ::PS_SyncApplyBody::    $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script));
 ::PS_SyncApplyBody::    $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System);
-::PS_SyncApplyBody::    $pwsh7 = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) 'PowerShell\7\pwsh.exe'; $ps = if (Test-Path -LiteralPath $pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' };
+::PS_SyncApplyBody::    $pf = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles); $pwsh7 = @((Join-Path $pf 'PowerShell\7\pwsh.exe'), (Join-Path $pf 'PowerShell\7-preview\pwsh.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; $ps = if ($pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' };
 ::PS_SyncApplyBody::    try {
 ::PS_SyncApplyBody::        $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $b64); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } }
 ::PS_SyncApplyBody::    } catch { exit 1 }
@@ -5825,7 +5825,7 @@ if errorlevel 1 (
 
 echo.
 echo %cBLUE%[ ACTION ]%cRESET% Installing !NEW_FOLDER! to system directory...
-"%PS_BIN%" -NoProfile -Command "$d = $env:DEST_DIR; $f = $env:NEW_FOLDER; $e = $env:EXTRACT_DIR; $b64d = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($d)); $b64f = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($f)); $b64e = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($e)); $script = '$d = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64d + ''')); $f = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64f + ''')); $e = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64e + ''')); if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }; $fullD = [System.IO.Path]::GetFullPath($d).TrimEnd(''\'') + ''\''; $t = [System.IO.Path]::GetFullPath((Join-Path $d $f)); if (-not $t.StartsWith($fullD, [System.StringComparison]::OrdinalIgnoreCase)) { throw ''Path traversal detected in destination folder'' }; $bak = $t + ''.jvm_bak_'' + [Guid]::NewGuid().ToString(''N''); if (Test-Path -LiteralPath $t) { Move-Item -LiteralPath $t -Destination $bak -Force }; try { Move-Item -LiteralPath (Join-Path $e $f) -Destination $d -Force; if (Test-Path -LiteralPath $bak) { Remove-Item -LiteralPath $bak -Recurse -Force -ErrorAction SilentlyContinue } } catch { if (Test-Path -LiteralPath $bak) { if (Test-Path -LiteralPath $t) { Remove-Item -LiteralPath $t -Recurse -Force -ErrorAction SilentlyContinue }; Move-Item -LiteralPath $bak -Destination $t -Force -ErrorAction SilentlyContinue }; throw } finally { if (Test-Path -LiteralPath $e) { Remove-Item -LiteralPath $e -Recurse -Force -ErrorAction SilentlyContinue } }'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pwsh7 = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) 'PowerShell\7\pwsh.exe'; $ps = if (Test-Path -LiteralPath $pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
+"%PS_BIN%" -NoProfile -Command "$d = $env:DEST_DIR; $f = $env:NEW_FOLDER; $e = $env:EXTRACT_DIR; $b64d = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($d)); $b64f = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($f)); $b64e = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($e)); $script = '$d = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64d + ''')); $f = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64f + ''')); $e = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64e + ''')); if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }; $fullD = [System.IO.Path]::GetFullPath($d).TrimEnd(''\'') + ''\''; $t = [System.IO.Path]::GetFullPath((Join-Path $d $f)); if (-not $t.StartsWith($fullD, [System.StringComparison]::OrdinalIgnoreCase)) { throw ''Path traversal detected in destination folder'' }; $bak = $t + ''.jvm_bak_'' + [Guid]::NewGuid().ToString(''N''); if (Test-Path -LiteralPath $t) { Move-Item -LiteralPath $t -Destination $bak -Force }; try { Move-Item -LiteralPath (Join-Path $e $f) -Destination $d -Force; if (Test-Path -LiteralPath $bak) { Remove-Item -LiteralPath $bak -Recurse -Force -ErrorAction SilentlyContinue } } catch { if (Test-Path -LiteralPath $bak) { if (Test-Path -LiteralPath $t) { Remove-Item -LiteralPath $t -Recurse -Force -ErrorAction SilentlyContinue }; Move-Item -LiteralPath $bak -Destination $t -Force -ErrorAction SilentlyContinue }; throw } finally { if (Test-Path -LiteralPath $e) { Remove-Item -LiteralPath $e -Recurse -Force -ErrorAction SilentlyContinue } }'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pf = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles); $pwsh7 = @((Join-Path $pf 'PowerShell\7\pwsh.exe'), (Join-Path $pf 'PowerShell\7-preview\pwsh.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; $ps = if ($pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
 if exist "!ZIP_PATH!" del /f /q "!ZIP_PATH!" >nul 2>&1
 if exist "!ZIP_PATH!.part" del /f /q "!ZIP_PATH!.part" >nul 2>&1
 if exist "!EXTRACT_DIR!" rmdir /s /q "!EXTRACT_DIR!" >nul 2>&1
@@ -5843,7 +5843,7 @@ if exist "!DEST_DIR!\!NEW_FOLDER!\bin\java.exe" (
             set "SYNC_NEW_DEST=!DEST_DIR!\!NEW_FOLDER!"
             set "SYNC_NEW_VER=!DL_VERSION!"
             echo %cBLUE%[ ACTION ]%cRESET% Cleaning up outdated predecessor build: !UPDATER_OLD_PATH!...
-            "%PS_BIN%" -NoProfile -Command "$old = $env:UPDATER_OLD_PATH; $new = $env:SYNC_NEW_DEST; $newVer = $env:SYNC_NEW_VER; $b64old = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($old)); $b64new = if ($new) { [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($new)) } else { '' }; $b64ver = if ($newVer) { [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($newVer)) } else { '' }; $script = '$old = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64old + ''')); $new = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64new + ''')); $newVer = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64ver + ''')); if (Test-Path -LiteralPath $old) { Get-Process java,javaw -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($old, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -ErrorAction SilentlyContinue; $it = Get-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue; if ($it -and (($it.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) { [System.IO.Directory]::Delete($it.FullName, $false) } else { Get-ChildItem -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 } | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object { if ($_.PSIsContainer) { [System.IO.Directory]::Delete($_.FullName, $false) } else { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue } }; Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue } }; $roots = @(''HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'', ''HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'', ''HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall''); foreach ($r in $roots) { if (Test-Path -LiteralPath $r) { Get-ChildItem -LiteralPath $r -ErrorAction SilentlyContinue | ForEach-Object { $p = Get-ItemProperty -LiteralPath $_.PSPath -ErrorAction SilentlyContinue; if ($p -and $p.InstallLocation) { try { $il = [System.IO.Path]::GetFullPath($p.InstallLocation).TrimEnd(''\''); $on = [System.IO.Path]::GetFullPath($old).TrimEnd(''\''); if ($il -eq $on -and $new -and (Test-Path -LiteralPath $new)) { $wVer = $newVer; if ($wVer -match ''^(\d+\.\d+\.\d+)\.(\d+)\+(\d+)$'') { $wVer = $Matches[1] + ''.'' + ([int]$Matches[2] * 100 + [int]$Matches[3]) } elseif ($wVer -match ''^(\d+\.\d+\.\d+)\+(\d+)$'') { $wVer = $Matches[1] + ''.'' + $Matches[2] } elseif ($wVer -match ''^(\d+\.\d+)\+(\d+)$'') { $wVer = $Matches[1] + ''.0.'' + $Matches[2] } elseif ($wVer -match ''^(\d+)\+(\d+)$'') { $wVer = $Matches[1] + ''.0.0.'' + $Matches[2] } elseif ($wVer.Contains(''+'')) { $wVer = $wVer.Replace(''+'', ''.'') }; Set-ItemProperty -LiteralPath $_.PSPath -Name ''InstallLocation'' -Value ([System.IO.Path]::GetFullPath($new).TrimEnd(''\'') + ''\'') -Force; Set-ItemProperty -LiteralPath $_.PSPath -Name ''DisplayVersion'' -Value $wVer -Force; if ($p.DisplayName) { $newDn = $p.DisplayName -replace ''\b\d+(\.\d+)*(\+\d+)?\b'', $newVer; Set-ItemProperty -LiteralPath $_.PSPath -Name ''DisplayName'' -Value $newDn -Force }; Set-ItemProperty -LiteralPath $_.PSPath -Name ''InstallDate'' -Value (Get-Date -Format ''yyyyMMdd'') -Force } } catch { Write-Verbose $_.Exception.Message } } } } }'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pwsh7 = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) 'PowerShell\7\pwsh.exe'; $ps = if (Test-Path -LiteralPath $pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
+            "%PS_BIN%" -NoProfile -Command "$old = $env:UPDATER_OLD_PATH; $new = $env:SYNC_NEW_DEST; $newVer = $env:SYNC_NEW_VER; $b64old = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($old)); $b64new = if ($new) { [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($new)) } else { '' }; $b64ver = if ($newVer) { [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($newVer)) } else { '' }; $script = '$old = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64old + ''')); $new = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64new + ''')); $newVer = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64ver + ''')); if (Test-Path -LiteralPath $old) { Get-Process java,javaw -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($old, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -ErrorAction SilentlyContinue; $it = Get-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue; if ($it -and (($it.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) { [System.IO.Directory]::Delete($it.FullName, $false) } else { Get-ChildItem -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 } | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object { if ($_.PSIsContainer) { [System.IO.Directory]::Delete($_.FullName, $false) } else { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue } }; Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue } }; $roots = @(''HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'', ''HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'', ''HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall''); foreach ($r in $roots) { if (Test-Path -LiteralPath $r) { Get-ChildItem -LiteralPath $r -ErrorAction SilentlyContinue | ForEach-Object { $p = Get-ItemProperty -LiteralPath $_.PSPath -ErrorAction SilentlyContinue; if ($p -and $p.InstallLocation) { try { $il = [System.IO.Path]::GetFullPath($p.InstallLocation).TrimEnd(''\''); $on = [System.IO.Path]::GetFullPath($old).TrimEnd(''\''); if ($il -eq $on -and $new -and (Test-Path -LiteralPath $new)) { $wVer = $newVer; if ($wVer -match ''^(\d+\.\d+\.\d+)\.(\d+)\+(\d+)$'') { $wVer = $Matches[1] + ''.'' + ([int]$Matches[2] * 100 + [int]$Matches[3]) } elseif ($wVer -match ''^(\d+\.\d+\.\d+)\+(\d+)$'') { $wVer = $Matches[1] + ''.'' + $Matches[2] } elseif ($wVer -match ''^(\d+\.\d+)\+(\d+)$'') { $wVer = $Matches[1] + ''.0.'' + $Matches[2] } elseif ($wVer -match ''^(\d+)\+(\d+)$'') { $wVer = $Matches[1] + ''.0.0.'' + $Matches[2] } elseif ($wVer.Contains(''+'')) { $wVer = $wVer.Replace(''+'', ''.'') }; Set-ItemProperty -LiteralPath $_.PSPath -Name ''InstallLocation'' -Value ([System.IO.Path]::GetFullPath($new).TrimEnd(''\'') + ''\'') -Force; Set-ItemProperty -LiteralPath $_.PSPath -Name ''DisplayVersion'' -Value $wVer -Force; if ($p.DisplayName) { $newDn = $p.DisplayName -replace ''\b\d+(\.\d+)*(\+\d+)?\b'', $newVer; Set-ItemProperty -LiteralPath $_.PSPath -Name ''DisplayName'' -Value $newDn -Force }; Set-ItemProperty -LiteralPath $_.PSPath -Name ''InstallDate'' -Value (Get-Date -Format ''yyyyMMdd'') -Force } } catch { Write-Verbose $_.Exception.Message } } } } }'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pf = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles); $pwsh7 = @((Join-Path $pf 'PowerShell\7\pwsh.exe'), (Join-Path $pf 'PowerShell\7-preview\pwsh.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; $ps = if ($pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
             if not exist "!UPDATER_OLD_PATH!" (
                 echo %cGREEN%[   OK   ]%cRESET% Outdated predecessor build cleaned up and WinGet registry synchronized.
             )
@@ -5901,7 +5901,7 @@ if /i "!SWITCH_MODE!"=="DIRECT" (
     for /f "tokens=2*" %%A in ('%REG_BIN% query "HKCU\Environment" /v JAVA_HOME 2^>nul') do set "PREV_HKCU_JH=%%B"
     "%REG_BIN%" delete "HKCU\Environment" /v JAVA_HOME /f >nul 2>&1
     
-    "%PS_BIN%" -NoProfile -Command "$target = $env:CURRENT_JDK_PATH; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($target)); $script = '$target = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64 + ''')); $p = [Environment]::GetEnvironmentVariable(''Path'', ''Machine''); $juncBin = Join-Path $env:LOCALAPPDATA ''DiamTek\JVM\current\bin''; $purges = @(''C:\Program Files\Common Files\Oracle\Java\javapath'', ''C:\Program Files (x86)\Common Files\Oracle\Java\javapath'', ''C:\ProgramData\Oracle\Java\javapath'', $juncBin, $target + ''\bin''); if ($p) { $clean = ($p -split '';'' | Where-Object { $_ -and $purges -notcontains $_.TrimEnd(''\'') -and $_.TrimEnd(''\'') -ne ''%%JAVA_HOME%%\bin'' }) -join '';''; $finalPath = ''%%JAVA_HOME%%\bin;'' + $clean; [Environment]::SetEnvironmentVariable(''JAVA_HOME'', $target, ''Machine''); Set-ItemProperty -Path ''HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'' -Name ''Path'' -Value $finalPath -Type ExpandString }'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pwsh7 = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) 'PowerShell\7\pwsh.exe'; $ps = if (Test-Path -LiteralPath $pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($null -eq $p -or $p.ExitCode -ne 0) { exit 1 } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
+    "%PS_BIN%" -NoProfile -Command "$target = $env:CURRENT_JDK_PATH; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($target)); $script = '$target = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64 + ''')); $p = [Environment]::GetEnvironmentVariable(''Path'', ''Machine''); $juncBin = Join-Path $env:LOCALAPPDATA ''DiamTek\JVM\current\bin''; $purges = @(''C:\Program Files\Common Files\Oracle\Java\javapath'', ''C:\Program Files (x86)\Common Files\Oracle\Java\javapath'', ''C:\ProgramData\Oracle\Java\javapath'', $juncBin, $target + ''\bin''); if ($p) { $clean = ($p -split '';'' | Where-Object { $_ -and $purges -notcontains $_.TrimEnd(''\'') -and $_.TrimEnd(''\'') -ne ''%%JAVA_HOME%%\bin'' }) -join '';''; $finalPath = ''%%JAVA_HOME%%\bin;'' + $clean; [Environment]::SetEnvironmentVariable(''JAVA_HOME'', $target, ''Machine''); Set-ItemProperty -Path ''HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'' -Name ''Path'' -Value $finalPath -Type ExpandString }'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pf = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles); $pwsh7 = @((Join-Path $pf 'PowerShell\7\pwsh.exe'), (Join-Path $pf 'PowerShell\7-preview\pwsh.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; $ps = if ($pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($null -eq $p -or $p.ExitCode -ne 0) { exit 1 } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
     if errorlevel 1 (
         echo %cRED%[ ERROR  ]%cRESET% Failed to update Machine JAVA_HOME and SYSTEM PATH ^(UAC declined or registry access denied^).
         if defined PREV_HKCU_JH (
@@ -6052,7 +6052,7 @@ if defined SYS_PATH (
     if defined CLEAN_SYS_PATH (
         echo %cBLUE%[ ACTION ]%cRESET% Requesting Administrator privileges to clear Machine Registry...
         set "SYS_PATH=!CLEAN_SYS_PATH!"
-        "%PS_BIN%" -NoProfile -Command "$sysPath = $env:SYS_PATH; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($sysPath)); $script = '$sysPath = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64 + ''')); [Environment]::SetEnvironmentVariable(''JAVA_HOME'', $null, ''Machine''); Set-ItemProperty -Path ''HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'' -Name ''Path'' -Value $sysPath -Type ExpandString'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pwsh7 = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) 'PowerShell\7\pwsh.exe'; $ps = if (Test-Path -LiteralPath $pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
+        "%PS_BIN%" -NoProfile -Command "$sysPath = $env:SYS_PATH; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($sysPath)); $script = '$sysPath = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64 + ''')); [Environment]::SetEnvironmentVariable(''JAVA_HOME'', $null, ''Machine''); Set-ItemProperty -Path ''HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'' -Name ''Path'' -Value $sysPath -Type ExpandString'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pf = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles); $pwsh7 = @((Join-Path $pf 'PowerShell\7\pwsh.exe'), (Join-Path $pf 'PowerShell\7-preview\pwsh.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; $ps = if ($pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
     )
 )
 
@@ -6460,14 +6460,14 @@ if defined GITHUB_ACTIONS (
 )
 set /p "TARGET_VER=Enter version: "
 ::::::::::::::::::::
-      if not defined TARGET_VER goto :eof
-      if "!TARGET_VER!"=="" goto :eof
-      if /i "!TARGET_VER!"=="c" goto :eof
-      if /i "!TARGET_VER!"=="cancel" goto :eof
-      if /i "!TARGET_VER!"=="q" goto :eof
-      if /i "!TARGET_VER!"=="quit" goto :eof
-      if /i "!TARGET_VER!"=="exit" goto :eof
-      if /i "!TARGET_VER!"=="back" goto :eof
+if not defined TARGET_VER goto :eof
+if "!TARGET_VER!"=="" goto :eof
+if /i "!TARGET_VER!"=="c" goto :eof
+if /i "!TARGET_VER!"=="cancel" goto :eof
+if /i "!TARGET_VER!"=="q" goto :eof
+if /i "!TARGET_VER!"=="quit" goto :eof
+if /i "!TARGET_VER!"=="exit" goto :eof
+if /i "!TARGET_VER!"=="back" goto :eof
 call :ValidateStrictIdentifier "!TARGET_VER!" TARGET_VER
 if errorlevel 1 (
     echo %cRED%[ ERROR  ]%cRESET% Invalid version identifier.
@@ -7010,8 +7010,8 @@ if !U_CANCEL! GTR 9 (
     if defined GITHUB_ACTIONS set "u_choice=!U_CANCEL!"
     if not defined u_choice set /p u_choice="Enter your choice (1-!U_CANCEL!): "
 ::::::::::::::::::::
-      if not defined u_choice goto :UninstallJDK
-      if "!u_choice!"=="" goto :UninstallJDK
+    if not defined u_choice goto :UninstallJDK
+    if "!u_choice!"=="" goto :UninstallJDK
     set "u_choice=!u_choice:"=!"
     set "u_choice=!u_choice: =!"
     if "!u_choice!"=="" goto :UninstallJDK
@@ -7067,7 +7067,7 @@ echo %cBLUE%[ ACTION ]%cRESET% Terminating Java processes running from this JDK.
 
 echo %cBLUE%[ ACTION ]%cRESET% Deleting directory and scrubbing environment variables...
 echo %cBLUE%[  INFO  ]%cRESET% Requesting administrative privileges to apply changes...
-"%PS_BIN%" -NoProfile -Command "$del = $env:DEL_PATH; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($del)); $script = '$del = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64 + ''')); Get-Process java,javaw -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($del, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -ErrorAction SilentlyContinue; if (Test-Path -LiteralPath $del) { $it = Get-Item -LiteralPath $del -Force -ErrorAction SilentlyContinue; if ($it -and (($it.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) { [System.IO.Directory]::Delete($it.FullName, $false) } else { Get-ChildItem -LiteralPath $del -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 } | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object { if ($_.PSIsContainer) { [System.IO.Directory]::Delete($_.FullName, $false) } else { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue } }; Remove-Item -LiteralPath $del -Recurse -Force -ErrorAction SilentlyContinue } }; $delBin = Join-Path $del ''bin''; $p = [Environment]::GetEnvironmentVariable(''Path'', ''Machine''); if ($p) { $clean = ($p -split '';'' | Where-Object { $_ -and $_.TrimEnd(''\'') -ne $delBin.TrimEnd(''\'') }) -join '';''; Set-ItemProperty -Path ''HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'' -Name ''Path'' -Value $clean -Type ExpandString }'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pwsh7 = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) 'PowerShell\7\pwsh.exe'; $ps = if (Test-Path -LiteralPath $pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
+"%PS_BIN%" -NoProfile -Command "$del = $env:DEL_PATH; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($del)); $script = '$del = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64 + ''')); Get-Process java,javaw -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($del, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -ErrorAction SilentlyContinue; if (Test-Path -LiteralPath $del) { $it = Get-Item -LiteralPath $del -Force -ErrorAction SilentlyContinue; if ($it -and (($it.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) { [System.IO.Directory]::Delete($it.FullName, $false) } else { Get-ChildItem -LiteralPath $del -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0 } | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object { if ($_.PSIsContainer) { [System.IO.Directory]::Delete($_.FullName, $false) } else { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue } }; Remove-Item -LiteralPath $del -Recurse -Force -ErrorAction SilentlyContinue } }; $delBin = Join-Path $del ''bin''; $p = [Environment]::GetEnvironmentVariable(''Path'', ''Machine''); if ($p) { $clean = ($p -split '';'' | Where-Object { $_ -and $_.TrimEnd(''\'') -ne $delBin.TrimEnd(''\'') }) -join '';''; Set-ItemProperty -Path ''HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'' -Name ''Path'' -Value $clean -Type ExpandString }'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pf = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles); $pwsh7 = @((Join-Path $pf 'PowerShell\7\pwsh.exe'), (Join-Path $pf 'PowerShell\7-preview\pwsh.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; $ps = if ($pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
 if errorlevel 1 (
     echo %cRED%[ ERROR  ]%cRESET% Administrator elevation was declined or uninstallation failed.
     pause
@@ -7220,7 +7220,7 @@ if !sub_choice!==3 (
             for /f "delims=" %%A in ('%PS_BIN% -NoProfile -Command "$purges = $env:ENV_PURGE_LIST -split ';' | Where-Object { $_ } | ForEach-Object { [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\') }; $p = [Environment]::GetEnvironmentVariable('Path', 'Machine'); if ($p) { ($p -split ';' | Where-Object { $_ -and $purges -notcontains $_.TrimEnd('\') -and $_.TrimEnd('\') -ne '%%JAVA_HOME%%\bin' }) -join ';' }"') do set "CLEAN_SYS_PATH=%%A"
             if defined CLEAN_SYS_PATH (
                 set "SYS_PATH=!CLEAN_SYS_PATH!"
-                "%PS_BIN%" -NoProfile -Command "$sysPath = $env:SYS_PATH; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($sysPath)); $script = '$sysPath = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64 + ''')); [Environment]::SetEnvironmentVariable(''JAVA_HOME'', $null, ''Machine''); Set-ItemProperty -Path ''HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'' -Name ''Path'' -Value $sysPath -Type ExpandString'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pwsh7 = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) 'PowerShell\7\pwsh.exe'; $ps = if (Test-Path -LiteralPath $pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
+                "%PS_BIN%" -NoProfile -Command "$sysPath = $env:SYS_PATH; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($sysPath)); $script = '$sysPath = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64 + ''')); [Environment]::SetEnvironmentVariable(''JAVA_HOME'', $null, ''Machine''); Set-ItemProperty -Path ''HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'' -Name ''Path'' -Value $sysPath -Type ExpandString'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pf = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles); $pwsh7 = @((Join-Path $pf 'PowerShell\7\pwsh.exe'), (Join-Path $pf 'PowerShell\7-preview\pwsh.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; $ps = if ($pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($p.ExitCode -ne 0) { exit $p.ExitCode } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
             )
         )
     ) else (

@@ -73,8 +73,9 @@ function Test-HasReparsePointInLineage([string]$TargetPath) {
     return $false
 }
 
-$pwsh7 = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)) "PowerShell\7\pwsh.exe"
-if ((Test-Path -LiteralPath $pwsh7) -and (-not (Test-HasReparsePointInLineage $pwsh7))) {
+$pfDir = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles)
+$pwsh7 = @((Join-Path $pfDir "PowerShell\7\pwsh.exe"), (Join-Path $pfDir "PowerShell\7-preview\pwsh.exe")) | Where-Object { (Test-Path -LiteralPath $_) -and (-not (Test-HasReparsePointInLineage $_)) } | Select-Object -First 1
+if ($pwsh7) {
     $systemPowerShell = $pwsh7
 }
 

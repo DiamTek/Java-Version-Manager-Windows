@@ -28,7 +28,7 @@ This upcoming release is currently in active development on the Nightly channel.
 - **Clean Output Sectioning**: Redesigned output layout for `jvm list` and `jvm update --all` with clean major section framing (`============================================================`), distinct item separators (`------------------------------------------------------------`), zero consecutive/double border lines, and suppression of empty ecosystem tool candidate directories.
 
 ### Changed
-- **PowerShell 7 (`pwsh.exe`) Preference for Installer, Uninstaller & UAC Handoffs**: Updated `install.ps1`, `uninstall.ps1`, and `jvm.bat` (`PWSH_BIN` in `self-update`/`self-uninstall` and all 8 elevated `Start-Process -Verb RunAs` UAC handoff sites) to prefer `%ProgramFiles%\PowerShell\7\pwsh.exe` when installed (with reparse-point validation), falling back to Windows PowerShell 5.1 (`System32\WindowsPowerShell\v1.0\powershell.exe`).
+- **PowerShell 7 (`pwsh.exe`) Preference for Installer, Uninstaller & UAC Handoffs**: Updated `install.ps1`, `uninstall.ps1`, and `jvm.bat` (`PWSH_BIN` in `self-update`/`self-uninstall` and all 8 elevated `Start-Process -Verb RunAs` UAC handoff sites) to prefer `%ProgramFiles%\PowerShell\7\pwsh.exe` or `%ProgramFiles%\PowerShell\7-preview\pwsh.exe` when installed (with reparse-point validation), falling back to Windows PowerShell 5.1 (`System32\WindowsPowerShell\v1.0\powershell.exe`).
 - **Inventory Cache Freshness Validation**: Added automatic directory timestamp freshness verification against known JDK roots to invalidate stale inventory caches when runtimes are added or updated externally.
 
 ### Fixed
