@@ -33,6 +33,7 @@ This upcoming release is currently in active development on the Nightly channel.
 
 ### Fixed
 - **Adoptium GitHub Releases Fallback & Oracle 21 Archive URL**: Added automatic fallback to `api.github.com/repos/adoptium/temurin<version>-binaries/releases/latest` in `:Resolve_Adoptium` when `api.adoptium.net` times out or is unreachable, and updated Oracle JDK 21 resolution in `:Resolve_Oracle` to use the `/java/21/archive/jdk-21.0.10_windows-x64_bin.zip` endpoint after Oracle retired `/java/21/latest/`.
+- **Interactive Menu Exit After Self-Update**: Fixed `4. Exit` in the main menu to set `EXIT_JVM_ALL=1` before `goto :eof`, ensuring all nested menu frames unwind cleanly after `self-update` instead of returning to the `Settings` menu.
 
 ## [1.1.1] - 2026-11-16
 
