@@ -1476,7 +1476,7 @@ try {
     $shortcut = $null
     try {
         $wshell = New-Object -ComObject WScript.Shell
-        $appShortcut = $wshell.CreateShortcut((Join-Path $startMenuDir "Java Version Manager (JVM).lnk"))
+        $appShortcut = $wshell.CreateShortcut((Join-Path $startMenuDir "JVM (Java Version Manager).lnk"))
         $appShortcut.TargetPath = $targetPath
         $appShortcut.Arguments = $targetArgs
         $appShortcut.IconLocation = $iconPath
