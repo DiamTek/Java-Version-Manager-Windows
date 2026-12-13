@@ -132,23 +132,25 @@ If you download `install.ps1` or download the repository `.zip` to install local
 <a id="package-managers"></a>
 ## Package Managers
 
-### Winget
-```powershell
-winget install DiamTek.JVM
-```
-
 ### Scoop (Official Bucket)
 ```powershell
 scoop bucket add diamtek https://github.com/DiamTek/scoop-bucket
 scoop install jvm
 ```
 
-### Chocolatey
+### Winget (Planned)
 ```powershell
+# Planned for a future release:
+winget install DiamTek.JVM
+```
+
+### Chocolatey (Planned)
+```powershell
+# Planned for a future release:
 choco install jvm-windows
 ```
 > [!NOTE]
-> The Chocolatey package installs official release binaries pinned to the **Stable** channel directly from GitHub Releases, guaranteeing unreleased development commits are never pulled into production environments. For packaging automation, nuspec details, and local testing instructions, see the [Chocolatey Package Documentation](../packages/choco/README.md).
+> The Chocolatey package is designed to install official release binaries pinned to the **Stable** channel directly from GitHub Releases, guaranteeing unreleased development commits are never pulled into production environments. For packaging automation, nuspec details, and local testing instructions, see the [Chocolatey Package Documentation](../packages/choco/README.md).
 
 
 <a id="standalone-msi-installers-wix-toolset-v4"></a>

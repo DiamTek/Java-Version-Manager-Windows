@@ -59,19 +59,21 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/DiamTek/Java-Version-M
 
 ### Or via your favorite Package Manager:
 
-**Winget**
-```powershell
-winget install DiamTek.JVM
-```
-
 **Scoop (Official Bucket)**
 ```powershell
 scoop bucket add diamtek https://github.com/DiamTek/scoop-bucket
 scoop install jvm
 ```
 
-**Chocolatey**
+**Winget (Planned)**
 ```powershell
+# Planned for a future release:
+winget install DiamTek.JVM
+```
+
+**Chocolatey (Planned)**
+```powershell
+# Planned for a future release:
 choco install jvm-windows
 ```
 *Or inspect the [Chocolatey Package Guide](packages/choco/README.md), [WiX MSI Package Guide](packages/msi/README.md), or grab standalone MSI installers (`x64` / `arm64`), portable `.zip`, or raw `jvm.bat` directly from [Releases](https://github.com/DiamTek/Java-Version-Manager-Windows/releases).*

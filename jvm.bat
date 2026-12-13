@@ -64,8 +64,8 @@ set "T_START=%TIME%"
 if defined CI set "JVM_NONINTERACTIVE=1"
 if defined GITHUB_ACTIONS set "JVM_NONINTERACTIVE=1"
 
-set "JVM_VERSION=1.1.1"
-set "JVM_BUILD=20261202.193"
+set "JVM_VERSION=1.1.2"
+set "JVM_BUILD=20261213.194"
 
 rem Allow help queries to display without initializing host directories
 if /i "%~1"=="help" (
@@ -1951,7 +1951,7 @@ if "!SESSION_MODE!"=="1" (
     ) else (
         echo %cBLUE%[ ACTION ]%cRESET% Session mode active.
     )
-    
+
     if "!FOUND_SDKMANRC!"=="1" (
         set "SDK_ECO_ERR=0"
         %FINDSTR_BIN% /r /v "^[ \t]*# ^[ \t]*$" "%INVOCATION_DIR%\.sdkmanrc" 2>nul | %FINDSTR_BIN% "[&|<>`%%!;$()^{}]" >nul 2>&1
@@ -1972,7 +1972,7 @@ if "!SESSION_MODE!"=="1" (
             exit /b 1
         )
     )
-    
+
     echo %cGREEN%[   OK   ]%cRESET% Session target saved.
     goto :VERIFICATION
 )
@@ -1995,18 +1995,18 @@ if errorlevel 1 (
 if /i "!SWITCH_MODE!"=="DIRECT" (
     echo %cBLUE%[ ACTION ]%cRESET% Setting Java to !CURRENT_JDK_PATH!...
     echo %cBLUE%[  INFO  ]%cRESET% Setting JAVA_HOME to: !CURRENT_JDK_PATH!
-    
+
     rem Output session target so the parent PowerShell window can sync immediately
     call :EmitSessionEnv RESET
     call :EmitSessionEnv "!CURRENT_JDK_PATH!"
-    
+
     rem Deferring registry update to UpdateSystemPath to do both in one UAC prompt
     set "SYMLINK_OR_DIRECT=!CURRENT_JDK_PATH!"
 ) else (
     if not exist "!JVM_DIR!" mkdir "!JVM_DIR!"
-    
+
     echo %cBLUE%[ ACTION ]%cRESET% Updating Directory Junction: !JVM_DIR!\current...
-    
+
     set "PREV_JUNCTION_TARGET="
     if exist "!CURRENT_SYMLINK!" (
         "%FSUTIL_BIN%" reparsepoint query "!CURRENT_SYMLINK!" >nul 2>&1
@@ -2092,7 +2092,7 @@ if /i "!SWITCH_MODE!"=="DIRECT" (
         pause
         goto MAIN_LOOP
     )
-    
+
     if exist "!CURRENT_SYMLINK!\bin\java.exe" (
         echo %cGREEN%[   OK   ]%cRESET% Junction successfully updated to point to !CURRENT_JDK_PATH!
     ) else (
@@ -2121,10 +2121,10 @@ if /i "!SWITCH_MODE!"=="DIRECT" (
         pause
         goto MAIN_LOOP
     )
-    
+
     call :EmitSessionEnv RESET
     call :EmitSessionEnv "!CURRENT_SYMLINK!"
-    
+
     rem Ensure JAVA_HOME permanently points to the junction in the USER registry (bypasses UAC)
     set "REG_JAVA_HOME="
     for /f "tokens=2*" %%A in ('%REG_BIN% query "HKCU\Environment" /v JAVA_HOME 2^>nul') do set "REG_JAVA_HOME=%%B"
@@ -2160,7 +2160,7 @@ if /i "!SWITCH_MODE!"=="DIRECT" (
         )
         echo %cGREEN%[   OK   ]%cRESET% JAVA_HOME set successfully via Symlink Mode.
     )
-    
+
     set "SYMLINK_OR_DIRECT=%CURRENT_SYMLINK%"
 )
 
@@ -2440,11 +2440,11 @@ for /l %%i in (0,1,!MAX_LOC!) do (
                             if errorlevel 1 set "SKIP=1"
                         )
                     )
-                    
+
                     if "!SKIP!"=="0" (
                         set /a JDK_COUNT+=1
                         set "JDK_PATH_!JDK_COUNT!=!LOCATIONS[%%i]!\%%j"
-                        
+
                         rem Parse version to find the latest
                         set "VER="
                         set "VER_STR="
@@ -2515,19 +2515,19 @@ for /l %%i in (0,1,!MAX_LOC!) do (
                                 )
                             )
                         )
-                        
+
                         if "%%i"=="5" (
                             if "!VENDOR_STR!"=="Unknown" set "VENDOR_STR=Custom"
                         )
                         set "JDK_VENDOR_!JDK_COUNT!=!VENDOR_STR!"
-                        
+
                         rem Detect whether installation is a JDK or JRE-only runtime
                         if exist "%%j\bin\javac.exe" (
                             set "JDK_TYPE_!JDK_COUNT!=JDK"
                         ) else (
                             set "JDK_TYPE_!JDK_COUNT!=JRE"
                         )
-                        
+
                         if /i "%%j"=="current" (
                             for %%D in ("!LOCATIONS[%%i]!") do set "APP_NAME=%%~nxD"
                             set "JDK_NAME_!JDK_COUNT!=Scoop !APP_NAME! (!NUM_VER!)"
@@ -2536,16 +2536,16 @@ for /l %%i in (0,1,!MAX_LOC!) do (
                             set "JDK_NAME_!JDK_COUNT!=%%j"
                             set "LATEST_JDK_NAME_CANDIDATE=%%j"
                         )
-                        
+
                         rem Store the major version specifically for the menu display
                         set "JDK_MAJOR_!JDK_COUNT!=!NUM_VER!"
-                        
+
                         if !NUM_VER! GTR !LATEST_VER_NUM! (
                             set "LATEST_VER_NUM=!NUM_VER!"
                             set "LATEST_JDK_PATH=!LOCATIONS[%%i]!\%%j"
                             set "LATEST_JDK_NAME=!LATEST_JDK_NAME_CANDIDATE!"
                         )
-                        
+
                         rem Track highest LTS version
                         if !NUM_VER!==8 set "IS_LTS=1"
                         if !NUM_VER!==11 set "IS_LTS=1"
@@ -2553,7 +2553,7 @@ for /l %%i in (0,1,!MAX_LOC!) do (
                         if !NUM_VER!==21 set "IS_LTS=1"
                         if !NUM_VER!==25 set "IS_LTS=1"
                         if !NUM_VER!==29 set "IS_LTS=1"
-                        
+
                         if defined IS_LTS (
                             if !NUM_VER! GTR !LATEST_LTS_NUM! (
                                 set "LATEST_LTS_NUM=!NUM_VER!"
@@ -2579,13 +2579,13 @@ if !JDK_COUNT! GTR 1 (
                     set "TEMP_NAME=!JDK_NAME_%%i!"
                     set "TEMP_VENDOR=!JDK_VENDOR_%%i!"
                     set "TEMP_TYPE=!JDK_TYPE_%%i!"
-                    
+
                     set "JDK_PATH_%%i=!JDK_PATH_%%j!"
                     set "JDK_MAJOR_%%i=!JDK_MAJOR_%%j!"
                     set "JDK_NAME_%%i=!JDK_NAME_%%j!"
                     set "JDK_VENDOR_%%i=!JDK_VENDOR_%%j!"
                     set "JDK_TYPE_%%i=!JDK_TYPE_%%j!"
-                    
+
                     set "JDK_PATH_%%j=!TEMP_PATH!"
                     set "JDK_MAJOR_%%j=!TEMP_MAJOR!"
                     set "JDK_NAME_%%j=!TEMP_NAME!"
@@ -2639,7 +2639,7 @@ if defined CLI_COMMAND (
                 set /a LIST_JDK_COUNT+=1
             )
         )
-        echo. 
+        echo.
         echo %cBLUE%[  INFO  ]%cRESET% Installed Java Development Kits ^(JDK^):
         echo ============================================================
         if !LIST_JDK_COUNT! EQU 0 (
@@ -2798,13 +2798,13 @@ if defined CLI_COMMAND (
         if errorlevel 1 set "JVM_EXIT_CODE=1"
         goto :CLI_DONE
     )
-    
+
     if /i "!CLI_TARGET!"=="latest" (
         if !LATEST_VER_NUM! GTR 0 set "CLI_TARGET=!LATEST_VER_NUM!"
     ) else if /i "!CLI_TARGET!"=="lts" (
         if !LATEST_LTS_NUM! GTR 0 set "CLI_TARGET=!LATEST_LTS_NUM!"
     )
-    
+
     set "TARGET_IDX=0"
     set "MATCH_COUNT=0"
     if defined CLI_TARGET (
@@ -2840,7 +2840,7 @@ if defined CLI_COMMAND (
             )
         )
     )
-    
+
     if /i "!CLI_COMMAND!"=="update" (
         if /i "!CLI_TARGET!"=="--plan" set "FLAG_PLAN=1"
         if "!FLAG_PLAN!"=="1" (
@@ -2987,7 +2987,7 @@ if defined CLI_COMMAND (
         )
         goto :CLI_DONE
     )
-    
+
     if /i "!CLI_COMMAND!"=="uninstall" (
         if defined CLI_TARGET (
             if not "!CLI_TARGET!"=="!CLI_TARGET:\=!" (
@@ -3158,12 +3158,12 @@ if defined CLI_COMMAND (
             set /a RESOLVE_COUNT+=1
             echo   !RESOLVE_COUNT!. Cancel
             echo.
-            
+
             set "U_KEYS="
             for /l %%k in (1,1,!RESOLVE_COUNT!) do set "U_KEYS=!U_KEYS!%%k"
             "%CHOICE_BIN%" /C !U_KEYS! /N /M "Select vendor to uninstall (1-!RESOLVE_COUNT!): "
             if !errorlevel! EQU !RESOLVE_COUNT! goto :eof
-            
+
             set "CHOICE_VAL=!errorlevel!"
             for %%C in (!CHOICE_VAL!) do set "TARGET_IDX=!RES_IDX_%%C!"
             echo.
@@ -3179,7 +3179,7 @@ if defined CLI_COMMAND (
                 set "DEL_PATH=!JDK_PATH_%%A!"
                 set "DEL_NAME=!JDK_NAME_%%A!"
             )
-            
+
             if "!FLAG_DRY_RUN!"=="1" (
                 echo %cBLUE%[ DRY-RUN ]%cRESET% Would uninstall !DEL_NAME! from:
                 echo              !DEL_PATH!
@@ -3187,7 +3187,7 @@ if defined CLI_COMMAND (
                 set "CMD_EXIT_CODE=0"
                 goto :CLI_DONE
             )
-            
+
             if "!FORCE_YES!" NEQ "1" (
                 echo.
                 echo %cYELLOW%[ WARNING ]%cRESET% You are about to permanently delete:
@@ -3216,16 +3216,16 @@ if defined CLI_COMMAND (
                 set "JVM_EXIT_CODE=1"
                 goto :CLI_DONE
             )
-            
+
             rem Clean User PATH preserving REG_EXPAND_SZ
             set "DEL_BIN=!DEL_PATH!\bin"
             "%PS_BIN%" -NoProfile -Command "$delBin = $env:DEL_BIN; $p = [Environment]::GetEnvironmentVariable('Path', 'User'); if ($p) { $clean = ($p -split ';' | Where-Object { $_ -and $_.TrimEnd('\') -ne $delBin.TrimEnd('\') }) -join ';'; Set-ItemProperty -Path 'HKCU:\Environment' -Name 'Path' -Value $clean -Type ExpandString }" >nul 2>&1
-            
+
             if not exist "%LOCALAPPDATA%\DiamTek\JVM\current\bin\java.exe" (
                 rmdir "%LOCALAPPDATA%\DiamTek\JVM\current" >nul 2>&1
                 "%REG_BIN%" delete "HKCU\Environment" /v JAVA_HOME /f >nul 2>&1
             )
-            
+
             if exist "!DEL_PATH!" (
                 echo %cRED%[ ERROR  ]%cRESET% Failed to completely delete directory.
                 set "JVM_EXIT_CODE=1"
@@ -3269,7 +3269,7 @@ if defined CLI_COMMAND (
     if /i "!CLI_COMMAND!"=="self-uninstall" (
         goto :UninstallJVM_Complete
     )
-    
+
     if /i "!CLI_COMMAND!"=="version" (
         call :AboutMenu
         goto :eof
@@ -3295,12 +3295,12 @@ if defined CLI_TARGET (
     ) else if /i "!CLI_TARGET!"=="lts" (
         if !LATEST_LTS_NUM! GTR 0 set "CLI_TARGET=!LATEST_LTS_NUM!"
     )
-    
+
     for /l %%k in (1,1,!JDK_COUNT!) do (
         set "MATCH_FOUND=0"
         if "!JDK_MAJOR_%%k!"=="!CLI_TARGET!" set "MATCH_FOUND=1"
         if /i "!JDK_NAME_%%k!"=="!CLI_TARGET!" set "MATCH_FOUND=1"
-        
+
         if "!MATCH_FOUND!"=="1" (
             if defined CLI_VENDOR (
                 if /i "!JDK_VENDOR_%%k!" NEQ "!CLI_VENDOR!" (
@@ -5898,12 +5898,12 @@ echo            - De-bloating Phantom Oracle paths and injecting %%JAVA_HOME%%\b
 
 if /i "!SWITCH_MODE!"=="DIRECT" (
     echo %cBLUE%[ ACTION ]%cRESET% Requesting Administrator privileges to update Machine Registry...
-    
+
     rem Preserve existing User-level JAVA_HOME before removal so we can restore if UAC is declined
     set "PREV_HKCU_JH="
     for /f "tokens=2*" %%A in ('%REG_BIN% query "HKCU\Environment" /v JAVA_HOME 2^>nul') do set "PREV_HKCU_JH=%%B"
     "%REG_BIN%" delete "HKCU\Environment" /v JAVA_HOME /f >nul 2>&1
-    
+
     "%PS_BIN%" -NoProfile -Command "$target = $env:CURRENT_JDK_PATH; $b64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($target)); $script = '$target = [System.Text.Encoding]::Unicode.GetString([Convert]::FromBase64String(''' + $b64 + ''')); $p = [Environment]::GetEnvironmentVariable(''Path'', ''Machine''); $juncBin = Join-Path $env:LOCALAPPDATA ''DiamTek\JVM\current\bin''; $purges = @(''C:\Program Files\Common Files\Oracle\Java\javapath'', ''C:\Program Files (x86)\Common Files\Oracle\Java\javapath'', ''C:\ProgramData\Oracle\Java\javapath'', $juncBin, $target + ''\bin''); if ($p) { $clean = ($p -split '';'' | Where-Object { $_ -and $purges -notcontains $_.TrimEnd(''\'') -and $_.TrimEnd(''\'') -ne ''%%JAVA_HOME%%\bin'' }) -join '';''; $finalPath = ''%%JAVA_HOME%%\bin;'' + $clean; [Environment]::SetEnvironmentVariable(''JAVA_HOME'', $target, ''Machine''); Set-ItemProperty -Path ''HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'' -Name ''Path'' -Value $finalPath -Type ExpandString }'; $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($script)); $s = [Environment]::GetFolderPath([Environment+SpecialFolder]::System); $pf = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFiles); $pwsh7 = @((Join-Path $pf 'PowerShell\7\pwsh.exe'), (Join-Path $pf 'PowerShell\7-preview\pwsh.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; $ps = if ($pwsh7) { $pwsh7 } else { Join-Path $s 'WindowsPowerShell\v1.0\powershell.exe' }; try { $p = Start-Process -FilePath $ps -Verb RunAs -WorkingDirectory $s -WindowStyle Hidden -Wait -PassThru -ArgumentList @('-NoProfile', '-EncodedCommand', $enc); try { if ($null -eq $p -or $p.ExitCode -ne 0) { exit 1 } } finally { if ($null -ne $p) { $p.Dispose() } } } catch { exit 1 }" 2>nul
     if errorlevel 1 (
         echo %cRED%[ ERROR  ]%cRESET% Failed to update Machine JAVA_HOME and SYSTEM PATH ^(UAC declined or registry access denied^).
@@ -5912,7 +5912,7 @@ if /i "!SWITCH_MODE!"=="DIRECT" (
         )
         endlocal & exit /b 1
     )
-    
+
     echo %cGREEN%[   OK   ]%cRESET% JAVA_HOME and SYSTEM PATH updated successfully via UAC.
 ) else (
     echo %cBLUE%[ ACTION ]%cRESET% Updating USER PATH...
@@ -6051,7 +6051,7 @@ for /f "tokens=2*" %%A in ('%REG_BIN% query "HKLM\SYSTEM\CurrentControlSet\Contr
 if defined SYS_PATH (
     set "CLEAN_SYS_PATH="
     for /f "delims=" %%A in ('%PS_BIN% -NoProfile -Command "$purges = $env:ENV_PURGE_LIST -split ';' | Where-Object { $_ } | ForEach-Object { [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\') }; $p = [Environment]::GetEnvironmentVariable('Path', 'Machine'); if ($p) { ($p -split ';' | Where-Object { $_ -and $purges -notcontains $_.TrimEnd('\') -and $_.TrimEnd('\') -ne '%%JAVA_HOME%%\bin' }) -join ';' }"') do set "CLEAN_SYS_PATH=%%A"
-    
+
     if defined CLEAN_SYS_PATH (
         echo %cBLUE%[ ACTION ]%cRESET% Requesting Administrator privileges to clear Machine Registry...
         set "SYS_PATH=!CLEAN_SYS_PATH!"
@@ -6490,7 +6490,7 @@ call :DownloadJDK_Headless
 goto :eof
 
 rem ============================================================
-rem JDK UPDATER 
+rem JDK UPDATER
 rem ============================================================
 rem ============================================================
 rem SHARED VENDOR MENU BUILDER
@@ -7222,10 +7222,10 @@ if !sub_choice!==3 (
         echo %cBLUE%[ ACTION ]%cRESET% Scrubbing Machine Registry to prevent Legacy override...
         set "SYS_PATH="
         for /f "tokens=2*" %%A in ('%REG_BIN% query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v Path 2^>nul') do set "SYS_PATH=%%B"
-        
+
         set "ENV_PURGE_LIST=!JVM_PF!\Common Files\Oracle\Java\javapath;!JVM_PF86!\Common Files\Oracle\Java\javapath;%ProgramData%\Oracle\Java\javapath"
         for /l %%k in (1,1,!JDK_COUNT!) do set "ENV_PURGE_LIST=!ENV_PURGE_LIST!;!JDK_PATH_%%k!\bin"
-        
+
         if defined SYS_PATH (
             set "CLEAN_SYS_PATH="
             for /f "delims=" %%A in ('%PS_BIN% -NoProfile -Command "$purges = $env:ENV_PURGE_LIST -split ';' | Where-Object { $_ } | ForEach-Object { [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\') }; $p = [Environment]::GetEnvironmentVariable('Path', 'Machine'); if ($p) { ($p -split ';' | Where-Object { $_ -and $purges -notcontains $_.TrimEnd('\') -and $_.TrimEnd('\') -ne '%%JAVA_HOME%%\bin' }) -join ';' }"') do set "CLEAN_SYS_PATH=%%A"
@@ -12713,7 +12713,7 @@ if "%OUTPUT_JSON%"=="1" (
     if "!V_SIG_OK!"=="0" set "S_STAT=unavailable" & set "S_RSN=no_authenticode"
     set "P_STAT=verified" & set "P_RSN=null"
     if "!V_PROV_OK!"=="0" set "P_STAT=unavailable" & set "P_RSN=vendor_attestation_not_published"
-    
+
     echo {"ok":true,"command":"verify","candidate":"!V_TARGET_NAME!","resolved":"!V_TARGET_PATH:\=\\!","changed":false,"artifact":"!V_TARGET_NAME!","path":"!V_TARGET_PATH:\=\\!","exists":true,"https_verified":true,"host_trusted":true,"sha256_verified":true,"signature":{"status":"!S_STAT!","reason":"!S_RSN!"},"provenance":{"status":"!P_STAT!","reason":"!P_RSN!"}}
     exit /b 0
 )
@@ -13487,7 +13487,7 @@ if /i "!TARGET_VER!"=="latest" (
     echo %cBLUE%[ ACTION ]%cRESET% Resolving latest version of !CANDIDATE_PROPER_NAME!...
     call :ResolveLatestEcosystemCandidate
     set "TARGET_VER=!LATEST_VER!"
-    
+
     if "!TARGET_VER!"=="ERROR" (
         echo %cRED%[ ERROR  ]%cRESET% Failed to resolve latest version of !CANDIDATE_PROPER_NAME!. Check your internet connection.
         if "!CLI_COMMAND!"=="" if "!IS_UPDATER!"=="" pause
@@ -13875,7 +13875,7 @@ for /d %%K in ("%LOCALAPPDATA%\DiamTek\JVM\candidates\*") do (
         set "TARGET_CANDIDATE=%%~nxK"
         call :GetCandidateEnvVar
         echo  - !CANDIDATE_PROPER_NAME!
-        
+
         set "ACTIVE_TARGET="
         for /f "tokens=2 delims=[]" %%X in ('dir /al "%%K" 2^>nul') do set "ACTIVE_TARGET=%%X"
         if not defined ACTIVE_TARGET (
