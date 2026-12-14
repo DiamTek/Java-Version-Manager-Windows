@@ -65,7 +65,7 @@ if defined CI set "JVM_NONINTERACTIVE=1"
 if defined GITHUB_ACTIONS set "JVM_NONINTERACTIVE=1"
 
 set "JVM_VERSION=1.1.1"
-set "JVM_BUILD=20261213.195"
+set "JVM_BUILD=20261214.196"
 
 rem Allow help queries to display without initializing host directories
 if /i "%~1"=="help" (
@@ -768,6 +768,17 @@ if /i "%~1"=="list" (
     goto :PARSE_CLI_ARGS
 ) else if /i "%~1"=="env" (
     if not defined CLI_COMMAND set "CLI_COMMAND=env"
+    set "SILENT_MODE=1"
+    shift
+    goto :PARSE_CLI_ARGS
+) else if /i "%~1"=="use" (
+    if not defined FORCE_GLOBAL set "SESSION_MODE=1"
+    set "SILENT_MODE=1"
+    shift
+    goto :PARSE_CLI_ARGS
+) else if /i "%~1"=="default" (
+    set "FORCE_GLOBAL=1"
+    set "SESSION_MODE=0"
     set "SILENT_MODE=1"
     shift
     goto :PARSE_CLI_ARGS

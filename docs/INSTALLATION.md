@@ -140,9 +140,11 @@ scoop install jvm
 
 ### Winget (Planned)
 ```powershell
-# Planned for a future release:
+# Planned for a future release (once core logic moves into the native Rust binary):
 winget install DiamTek.JVM
 ```
+> [!NOTE]
+> For locked-down or corporate machines where `irm | iex` is blocked, use **Scoop** above or the [Standalone MSI Installers](#standalone-msi-installers-wix-toolset-v4) (`x64` / `arm64`) from [Releases](https://github.com/DiamTek/Java-Version-Manager-Windows/releases).
 
 ### Chocolatey (Planned)
 ```powershell

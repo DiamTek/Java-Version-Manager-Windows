@@ -86,7 +86,7 @@ If you have just downloaded the script manually, navigate to **Settings (Global 
 |----------------|-------|-------------|
 | `jvm` | Interactive / Session | Launches interactive menu, or auto-switches if `.java-version` / `.sdkmanrc` is present. |
 | `jvm <version>` | Global | Switches to specified JDK version (e.g., `jvm 21`, `jvm 17.0.10`). |
-| `jvm use <version>` | Global | Switches to specified JDK version (SDKMAN/nvm compatible alias). |
+| `jvm use <version>` | Session | Switches JDK for the current terminal only (pass `--global` to update globally). |
 | `jvm default <version>` | Global | Sets default JDK version globally (SDKMAN alias). |
 | `jvm <version> --session` | Session | Switches JDK for the current terminal only without touching the Windows Registry. |
 | `jvm <version> --vendor <name>` | Global | Switches JDK with explicit vendor selection (e.g., `adoptium`, `oracle`, `corretto`). |

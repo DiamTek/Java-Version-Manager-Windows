@@ -33,6 +33,7 @@ This upcoming release is currently in active development on the Nightly channel.
 - **Fast Settings Menu Profile Hook Check**: Replaced unconditional PowerShell subprocess launches in `:SettingsMenu` with a native `%FINDSTR_BIN%` check on standard PowerShell profile paths, falling back to PowerShell only for custom/redirected profile locations.
 - **Start Menu Searchability**: Renamed the Start Menu shortcut in `install.ps1` to `JVM (Java Version Manager).lnk` so Windows Search ranks it first when typing `jvm`.
 - **Package Manager Documentation**: Updated `README.md` and `docs/INSTALLATION.md` to list Scoop first as the active package manager and mark WinGet and Chocolatey as planned for a future release.
+- **SDKMAN!-Style `jvm use` vs `jvm default`**: Updated `jvm use <version>` to default to `--session` (terminal-local isolation) unless `--global` is passed, while `jvm default <version>` updates the global active runtime.
 
 ### Fixed
 - **Adoptium GitHub Releases Fallback & Oracle 21 Archive URL**: Added automatic fallback to `api.github.com/repos/adoptium/temurin<version>-binaries/releases/latest` in `:Resolve_Adoptium` when `api.adoptium.net` times out or is unreachable, and updated Oracle JDK 21 resolution in `:Resolve_Oracle` to use the `/java/21/archive/jdk-21.0.10_windows-x64_bin.zip` endpoint after Oracle retired `/java/21/latest/`.
